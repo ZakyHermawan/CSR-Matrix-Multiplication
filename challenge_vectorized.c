@@ -55,6 +55,7 @@ void sparse_multiply_vectorized(
         vfloat64m1_t v_sum = __riscv_vfmv_v_f_f64m1(0.0, vlmax);
 
         while (n > 0) {
+            // Set active vector length for this batch (handling up to 'n' elements).
             size_t vl = __riscv_vsetvl_e64m1(n);
 
             // Load non-zero values
@@ -74,11 +75,15 @@ void sparse_multiply_vectorized(
             // Multiply and Accumulate
             v_sum = __riscv_vfmacc_vv_f64m1(v_sum, v_val, v_x, vl);
 
+            // Advance the data index and decrease the remaining element count
+            // by the exact number of elements processed in this iteration.
             k += vl;
             n -= vl;
         }
 
         // Horizontal reduction: sum elements in v_sum
+        // Ensure the active VL covers the full accumulator.
+        __riscv_vsetvl_e64m1(vlmax);
         // Start with a scalar register initialized to 0.0
         vfloat64m1_t v_scalar = __riscv_vfmv_s_f_f64m1(0.0, 1);
         vfloat64m1_t v_res = __riscv_vfredusum_vs_f64m1_f64m1(v_sum, v_scalar, vlmax);
