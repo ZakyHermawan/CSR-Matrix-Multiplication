@@ -73,7 +73,7 @@ void sparse_multiply_vectorized(
             vfloat64m1_t v_x = __riscv_vloxei32_v_f64m1(x, v_offsets, vl);
 
             // Multiply and Accumulate
-            v_sum = __riscv_vfmacc_vv_f64m1(v_sum, v_val, v_x, vl);
+            v_sum = __riscv_vfmacc_vv_f64m1_tu(v_sum, v_val, v_x, vl);
 
             // Advance the data index and decrease the remaining element count
             // by the exact number of elements processed in this iteration.
